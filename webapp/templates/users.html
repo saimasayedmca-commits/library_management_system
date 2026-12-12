@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="mini-strip">
+  <div class="mini-chips">
+    <div class="mini-chip"><span class="dot"></span><span class="muted">Total Staff:</span><strong>{{ summary.total }}</strong></div>
+    <div class="mini-chip"><span class="dot success"></span><span class="muted">Admins:</span><strong>{{ summary.admins }}</strong></div>
+    <div class="mini-chip"><span class="dot info"></span><span class="muted">Librarians:</span><strong>{{ summary.librarians }}</strong></div>
+  </div>
+  {% if current_user.role == 'Admin' %}
+    <span class="badge badge-primary">ADMIN ACCESS</span>
+  {% else %}
+    <span class="badge badge-warning">READ-ONLY (LIBRARIAN)</span>
+  {% endif %}
+</div>
+
+<div class="split-grid">
+  <div>
+    <div class="panel">
+      <div class="panel-head">
+        <h2 class="panel-title">Staff Account</h2>
+        <span class="badge badge-info" data-mode-badge data-default="New User">New User</span>
+      </div>
+      {% set can_edit = (current_user.role == 'Admin') %}
+      <form id="userForm" method="post" action="{{ url_for('lms.users', q=q) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="user_id" value="">
+        <div class="form-group"><label>Full Name *</label><input class="form-control" name="full_name" required placeholder="e.g. Meera Krishnan"></div>
+        <div class="form-group"><label>Username *</label><input class="form-control" name="username" required placeholder="e.g. meera.lib"></div>
+        <div class="form-group">
+          <label>Role *</label>
+          <select class="form-control" name="role">
+            {% for r in roles %}<option value="{{ r }}">{{ r }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="form-group"><label>Initial Password (new user only)</label><input class="form-control" name="password" type="password" placeholder="Min 8 chars, letters + digits"></div>
+        <p class="muted" data-selection-preview>Click any staff row to update or reset password.</p>
+        <div class="btn-grid">
+          <button class="btn btn-success" type="submit" name="action" value="add" {% if not can_edit %}disabled{% endif %}>Create User</button>
+          <button class="btn btn-primary" type="submit" name="action" value="update" {% if not can_edit %}disabled{% endif %}>Update</button>
+          <button class="btn btn-danger" type="submit" name="action" value="delete" {% if not can_edit %}disabled{% endif %}>Delete</button>
+          <button class="btn btn-outline" type="button" data-clear-form="userForm">Clear</button>
+        </div>
+      </form>
+    </div>
+
+    {% if can_edit %}
+    <div class="panel" style="margin-top:14px;">
+      <div class="panel-head"><h2 class="panel-title">Reset Staff Password</h2></div>
+      <form id="resetPwForm" method="post" action="{{ url_for('lms.users', q=q) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="form-group">
+          <label>Staff Member *</label>
+          <select class="form-control" name="user_id" required>
+            {% for u in users %}<option value="{{ u.user_id }}">{{ u.full_name }} (@{{ u.username }})</option>{% endfor %}
+          </select>
+        </div>
+        <div class="form-group"><label>New Password *</label><input class="form-control" name="new_password" type="password" required></div>
+        <div class="form-group"><label>Confirm Password *</label><input class="form-control" name="confirm_password" type="password" required></div>
+        <button class="btn btn-secondary btn-full" type="submit" name="action" value="reset_password">Save New Password</button>
+      </form>
+    </div>
+    {% endif %}
+  </div>
+
+  <div class="panel">
+    <div class="panel-head">
+      <form class="inline-form" method="get" action="{{ url_for('lms.users') }}">
+        <input class="form-control" style="width:260px;" type="search" name="q" value="{{ q }}" placeholder="Search name, username or role...">
+        <button class="btn btn-primary btn-sm" type="submit">Search</button>
+        <a class="btn btn-outline btn-sm" href="{{ url_for('lms.users') }}">Reset</a>
+      </form>
+      <span class="muted">{{ users|length }} staff account(s)</span>
+    </div>
+
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead><tr><th>ID</th><th>Username</th><th>Full Name</th><th>Role</th><th>Issued</th><th>Returns</th><th>Fines Coll.</th><th>Created At</th></tr></thead>
+        <tbody>
+          {% for u in users %}
+          <tr class="selectable {% if u.role == 'Admin' %}row-success{% endif %}"
+              data-target-form="userForm"
+              data-fill='{{ {"user_id": u.user_id, "username": u.username, "full_name": u.full_name, "role": u.role, "_badge": "ID #" ~ u.user_id, "_preview": "Created: " ~ fmt_cell(u.created_at) ~ " • Activity: " ~ u.issued_count ~ " issued"}|tojson }}'>
+            <td>{{ u.user_id }}</td><td>{{ u.username }}</td><td><strong>{{ u.full_name }}</strong></td>
+            <td><span class="badge {% if u.role == 'Admin' %}badge-success{% else %}badge-info{% endif %}">{{ u.role }}</span></td>
+            <td>{{ u.issued_count }}</td><td>{{ u.returns_count }}</td><td>{{ u.fines_count }}</td><td>{{ fmt_cell(u.created_at) }}</td>
+          </tr>
+          {% else %}<tr><td colspan="8" class="muted">No staff accounts found.</td></tr>{% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

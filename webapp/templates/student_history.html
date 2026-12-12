@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="panel">
+  <div class="panel-head">
+    <div>
+      <h2 class="panel-title">{{ student.full_name }} ({{ student.roll_number }})</h2>
+      <div class="muted">{{ student.department }} &bull; {{ student.course }} &bull; Semester {{ student.semester }} &bull; {{ student.email }}</div>
+    </div>
+    <div class="mini-chips">
+      <span class="badge {% if student.borrowed %}badge-warning{% else %}badge-success{% endif %}">Books Currently Out: {{ student.borrowed }}</span>
+      <a class="btn btn-outline btn-sm" href="{{ url_for('lms.students') }}">&larr; Back to Students</a>
+    </div>
+  </div>
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead><tr><th>Issue ID</th><th>Book</th><th>ISBN</th><th>Issued</th><th>Due</th><th>Returned</th><th>Status</th><th>Days Late</th><th>Fine</th><th>Fine Status</th></tr></thead>
+      <tbody>
+        {% for h in history %}
+        <tr class="{% if h.status == 'Issued' and h.days_overdue %}row-danger{% endif %}">
+          <td>{{ h.issue_id }}</td><td>{{ h.title }}</td><td>{{ h.isbn }}</td>
+          <td>{{ fmt_cell(h.issue_date) }}</td><td>{{ fmt_cell(h.due_date) }}</td><td>{{ fmt_cell(h.return_date) }}</td>
+          <td>{{ h.status }}</td><td>{{ h.days_overdue }}</td><td>{{ fmt_cell(h.fine_amount) }}</td><td>{{ h.fine_status or '' }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="10" class="muted">This student has not borrowed any books yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

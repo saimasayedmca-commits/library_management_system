@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ page_title or app_name }} — LibraryPro</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-title">
+          <span class="brand-mark">
+            <svg class="svg-icon" viewBox="0 0 24 24"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+          </span>
+          <span>LibraryPro</span>
+        </div>
+        <div class="brand-sub">Management Console &bull; v{{ app_version }}</div>
+      </div>
+
+      <div class="nav-section">Overview</div>
+      <a class="nav-link {% if active_nav == 'dashboard' %}active{% endif %}" href="{{ url_for('lms.dashboard') }}">
+        <svg class="svg-icon" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+        <span>Dashboard</span>
+      </a>
+
+      <div class="nav-section">Catalog &amp; Members</div>
+      <a class="nav-link {% if active_nav == 'books' %}active{% endif %}" href="{{ url_for('lms.books') }}">
+        <svg class="svg-icon" viewBox="0 0 24 24"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+        <span>Books &amp; Categories</span>
+      </a>
+      <a class="nav-link {% if active_nav == 'students' %}active{% endif %}" href="{{ url_for('lms.students') }}">
+        <svg class="svg-icon" viewBox="0 0 24 24"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+        <span>Students</span>
+      </a>
+
+      <div class="nav-section">Circulation</div>
+      <a class="nav-link {% if active_nav == 'issue' %}active{% endif %}" href="{{ url_for('lms.issue_books') }}">
+        <svg class="svg-icon" viewBox="0 0 24 24"><path d="M12 17V3"/><path d="m6 9 6-6 6 6"/><path d="M4 21h16"/></svg>
+        <span>Issue Books</span>
+      </a>
+      <a class="nav-link {% if active_nav == 'returns' %}active{% endif %}" href="{{ url_for('lms.return_books') }}">
+        <svg class="svg-icon" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11"/></svg>
+        <span>Return Books</span>
+      </a>
+      <a class="nav-link {% if active_nav == 'fines' %}active{% endif %}" href="{{ url_for('lms.fines') }}">
+        <svg class="svg-icon" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+        <span>Fine Management</span>
+      </a>
+
+      <div class="nav-section">Administration</div>
+      <a class="nav-link {% if active_nav == 'reports' %}active{% endif %}" href="{{ url_for('lms.reports') }}">
+        <svg class="svg-icon" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        <span>Reports</span>
+      </a>
+      <a class="nav-link {% if active_nav == 'users' %}active{% endif %}" href="{{ url_for('lms.users') }}">
+        <svg class="svg-icon" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        <span>Users &amp; Staff</span>
+      </a>
+      <a class="nav-link {% if active_nav == 'settings' %}active{% endif %}" href="{{ url_for('lms.settings') }}">
+        <svg class="svg-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <span>Settings</span>
+      </a>
+
+      {% if current_user %}
+      <div class="profile-card">
+        <div class="profile-row">
+          <div class="avatar">{{ current_user.full_name[:1]|upper }}</div>
+          <div>
+            <div class="profile-name">{{ current_user.full_name }}</div>
+            <div class="profile-meta">@{{ current_user.username }} &bull; {{ current_user.role }}</div>
+          </div>
+        </div>
+        <form method="post" action="{{ url_for('lms.logout') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="btn btn-outline btn-sm btn-full" type="submit" style="color:#fca5a5;border-color:#334155;">Sign Out</button>
+        </form>
+      </div>
+      {% endif %}
+    </aside>
+
+    <main class="main-wrap">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" class="menu-btn" id="menuToggle" aria-label="Menu">
+            <svg class="svg-icon" viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          </button>
+          <div>
+            <h1 class="page-title">{{ page_title }}</h1>
+            <p class="page-sub">{{ page_subtitle }}</p>
+          </div>
+        </div>
+
+        <div class="topbar-tools">
+          <form class="search-pill" method="get" action="{{ url_for('lms.search') }}">
+            <input type="search" name="q" value="{{ q|default('') }}" placeholder="Search books, students, ISBN...">
+            <button class="btn btn-primary btn-sm" type="submit">Search</button>
+          </form>
+          <button type="button" class="btn btn-outline btn-sm" id="themeToggle" title="Toggle theme" aria-label="Toggle theme"></button>
+        </div>
+      </header>
+
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          <div>
+            {% for category, msg in messages %}
+              <div class="alert alert-{{ category }}">{{ msg }}</div>
+            {% endfor %}
+          </div>
+        {% endif %}
+      {% endwith %}
+
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+  <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+</body>
+</html>

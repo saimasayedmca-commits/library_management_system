@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="panel" style="padding:12px 16px;">
+  <div class="mini-strip">
+    <div class="mini-chips">
+      <strong style="font-size:12px;text-transform:uppercase;letter-spacing:0.05em;color:var(--muted);">Quick Actions</strong>
+      <a class="btn btn-primary btn-sm" href="{{ url_for('lms.issue_books') }}">+ Issue Book</a>
+      <a class="btn btn-success btn-sm" href="{{ url_for('lms.return_books') }}">Return Book</a>
+      <a class="btn btn-outline btn-sm" href="{{ url_for('lms.books') }}">+ Add Book</a>
+      <a class="btn btn-outline btn-sm" href="{{ url_for('lms.students') }}">+ Add Student</a>
+      <a class="btn btn-outline btn-sm" href="{{ url_for('lms.fines') }}">Collect Fines</a>
+    </div>
+    <a class="btn btn-outline btn-sm" href="{{ url_for('lms.dashboard') }}">Refresh</a>
+  </div>
+</div>
+
+<div class="kpi-grid">
+  <div class="kpi-card">
+    <div class="kpi-top">
+      <span>Total Books</span>
+      <span class="kpi-icon-box">
+        <svg class="svg-icon" viewBox="0 0 24 24"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+      </span>
+    </div>
+    <div class="kpi-val">{{ stats.total_books }}</div>
+    <div class="kpi-sub">{{ stats.total_titles }} unique titles</div>
+  </div>
+
+  <div class="kpi-card success">
+    <div class="kpi-top">
+      <span>Students</span>
+      <span class="kpi-icon-box success">
+        <svg class="svg-icon" viewBox="0 0 24 24"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+      </span>
+    </div>
+    <div class="kpi-val">{{ stats.total_students }}</div>
+    <div class="kpi-sub">registered members</div>
+  </div>
+
+  <div class="kpi-card info">
+    <div class="kpi-top">
+      <span>Available</span>
+      <span class="kpi-icon-box info">
+        <svg class="svg-icon" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+      </span>
+    </div>
+    <div class="kpi-val">{{ stats.available_books }}</div>
+    <div class="kpi-sub">copies on shelf</div>
+  </div>
+
+  <div class="kpi-card warning">
+    <div class="kpi-top">
+      <span>Issued</span>
+      <span class="kpi-icon-box warning">
+        <svg class="svg-icon" viewBox="0 0 24 24"><path d="M12 17V3"/><path d="m6 9 6-6 6 6"/><path d="M4 21h16"/></svg>
+      </span>
+    </div>
+    <div class="kpi-val">{{ stats.issued_books }}</div>
+    <div class="kpi-sub">currently checked out</div>
+  </div>
+
+  <div class="kpi-card danger">
+    <div class="kpi-top">
+      <span>Overdue</span>
+      <span class="kpi-icon-box danger">
+        <svg class="svg-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      </span>
+    </div>
+    <div class="kpi-val">{{ stats.overdue_books }}</div>
+    <div class="kpi-sub">past due date</div>
+  </div>
+
+  <div class="kpi-card violet">
+    <div class="kpi-top">
+      <span>Fines Collected</span>
+      <span class="kpi-icon-box violet">
+        <svg class="svg-icon" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+      </span>
+    </div>
+    <div class="kpi-val">{{ fmt_money(stats.fines_collected) }}</div>
+    <div class="kpi-sub">{{ fmt_money(stats.fines_pending) }} pending</div>
+  </div>
+</div>
+
+<div class="two-col">
+  <div class="panel">
+    <div class="panel-head"><h2 class="panel-title">Catalog Distribution by Category (copies)</h2></div>
+    <div id="categoryChart" class="chart-box"></div>
+    <script id="categoryData" type="application/json">{{ categories|tojson }}</script>
+  </div>
+  <div class="panel">
+    <div class="panel-head"><h2 class="panel-title">Circulation: Issued vs Returned (6 Months)</h2></div>
+    <div id="activityChart" class="chart-box"></div>
+    <script id="activityData" type="application/json">{{ monthly|tojson }}</script>
+  </div>
+</div>
+
+<div class="panel">
+  <div class="panel-head">
+    <h2 class="panel-title">Recent Circulation Activity (Issue &amp; Return)</h2>
+    <span class="muted">Latest 10 transactions across all staff</span>
+  </div>
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr><th>Date</th><th>Activity</th><th>Roll No</th><th>Student</th><th>Book</th><th>Handled By</th></tr>
+      </thead>
+      <tbody>
+        {% for r in recent %}
+        <tr class="{% if r.activity == 'Returned' %}row-success{% endif %}">
+          <td>{{ fmt_cell(r.activity_date) }}</td>
+          <td><span class="badge {% if r.activity == 'Returned' %}badge-success{% else %}badge-primary{% endif %}">{{ r.activity }}</span></td>
+          <td>{{ r.roll_number }}</td>
+          <td>{{ r.full_name }}</td>
+          <td>{{ r.title }}</td>
+          <td>{{ r.staff_name }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6" class="muted">No circulation activity yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

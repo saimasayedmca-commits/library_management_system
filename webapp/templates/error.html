@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ code }} — {{ title }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="login-page">
+  <div class="panel" style="max-width:520px;width:100%;padding:28px;">
+    <span class="badge badge-danger">HTTP {{ code }}</span>
+    <h1 style="margin:12px 0 6px;">{{ title }}</h1>
+    <p class="muted" style="white-space:pre-line;font-size:13px;">{{ message }}</p>
+    <div style="margin-top:18px;display:flex;gap:8px;">
+      <a class="btn btn-primary" href="{{ url_for('lms.dashboard') }}">Go to Dashboard</a>
+      <a class="btn btn-outline" href="{{ url_for('lms.login') }}">Sign In</a>
+    </div>
+  </div>
+</body>
+</html>

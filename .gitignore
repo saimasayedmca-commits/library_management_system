@@ -1,0 +1,23 @@
+# Python & environments
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+.venv/
+env/
+
+# Local secrets & config
+.env
+.env.*
+!.env.example
+
+# Generated exports
+exports/*.csv
+exports/*.pdf
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.log

@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="mini-strip">
+  <div class="mini-chips">
+    <div class="mini-chip"><span class="dot"></span><span class="muted">Currently Issued:</span><strong>{{ summary.issued }}</strong></div>
+    <div class="mini-chip"><span class="dot danger"></span><span class="muted">Overdue Now:</span><strong>{{ summary.overdue }}</strong></div>
+    <div class="mini-chip"><span class="dot success"></span><span class="muted">Returns Recorded:</span><strong>{{ summary.returns }}</strong></div>
+  </div>
+  <form class="inline-form" method="get" action="{{ url_for('lms.return_books') }}">
+    <input type="hidden" name="tab" value="{{ tab }}">
+    <input class="form-control" style="width:270px;height:34px;" type="search" name="q" value="{{ q }}" placeholder="Search student, roll no, book or ISBN...">
+    <button class="btn btn-primary btn-sm" type="submit">Search</button>
+    <a class="btn btn-outline btn-sm" href="{{ url_for('lms.return_books') }}">Reset</a>
+  </form>
+</div>
+
+<div class="panel" data-tabs>
+  <div class="tabs-nav">
+    <button type="button" class="tab-btn {% if tab == 'process' %}active{% endif %}" data-tab="process">Process Return ({{ issued|length }})</button>
+    <button type="button" class="tab-btn {% if tab == 'ledger' %}active{% endif %}" data-tab="ledger">Returns Ledger ({{ returns_rows|length }})</button>
+    <button type="button" class="tab-btn {% if tab == 'history' %}active{% endif %}" data-tab="history">All Issue History ({{ history|length }})</button>
+  </div>
+
+  <div class="tab-panel {% if tab == 'process' %}active{% endif %}" data-panel="process">
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead><tr><th>Issue ID</th><th>Roll No</th><th>Student</th><th>Book</th><th>Issued</th><th>Due</th><th>Issued By</th><th>Days Late</th><th>Fine Due</th><th>Action</th></tr></thead>
+        <tbody>
+          {% for r in issued %}
+          <tr class="{% if r.days_overdue %}row-danger{% endif %}">
+            <td>{{ r.issue_id }}</td><td>{{ r.roll_number }}</td><td>{{ r.full_name }}</td><td>{{ r.title }}</td>
+            <td>{{ fmt_cell(r.issue_date) }}</td><td>{{ fmt_cell(r.due_date) }}</td><td>{{ r.issued_by_name }}</td>
+            <td>{{ r.days_overdue }}</td><td>{{ fmt_money(r.fine_due) }}</td>
+            <td>
+              <form method="post" action="{{ url_for('lms.return_books', q=q, tab='process') }}" data-confirm="Confirm return of '{{ r.title }}' from {{ r.full_name }}?">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="issue_id" value="{{ r.issue_id }}">
+                <button class="btn btn-success btn-sm" type="submit">Confirm Return</button>
+              </form>
+            </td>
+          </tr>
+          {% else %}<tr><td colspan="10" class="muted">No issued books awaiting return.</td></tr>{% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="tab-panel {% if tab == 'ledger' %}active{% endif %}" data-panel="ledger">
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead><tr><th>Return ID</th><th>Issue ID</th><th>Roll No</th><th>Student</th><th>Book</th><th>Returned On</th><th>Overdue Days</th><th>Fine Amt</th><th>Fine Status</th><th>Processed By</th><th>Created At</th></tr></thead>
+        <tbody>
+          {% for r in returns_rows %}
+          <tr class="{% if r.fine_status == 'Pending' %}row-warning{% endif %}">
+            <td>{{ r.return_id }}</td><td>{{ r.issue_id }}</td><td>{{ r.roll_number }}</td><td>{{ r.full_name }}</td>
+            <td>{{ r.title }}</td><td>{{ fmt_cell(r.return_date) }}</td><td>{{ r.days_overdue }}</td>
+            <td>{{ fmt_money(r.fine_amount) }}</td><td>{{ r.fine_status }}</td>
+            <td>{{ r.processed_by_name }}</td><td>{{ fmt_cell(r.created_at) }}</td>
+          </tr>
+          {% else %}<tr><td colspan="11" class="muted">No return records found.</td></tr>{% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="tab-panel {% if tab == 'history' %}active{% endif %}" data-panel="history">
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead><tr><th>Issue ID</th><th>Return ID</th><th>Roll No</th><th>Student</th><th>Book</th><th>Issued</th><th>Due</th><th>Returned</th><th>Status</th><th>Issued By</th><th>Processed By</th><th>Fine</th></tr></thead>
+        <tbody>
+          {% for h in history %}
+          <tr class="{% if h.status == 'Issued' and h.days_overdue %}row-danger{% endif %}">
+            <td>{{ h.issue_id }}</td><td>{{ h.return_id or '' }}</td><td>{{ h.roll_number }}</td><td>{{ h.full_name }}</td>
+            <td>{{ h.title }}</td><td>{{ fmt_cell(h.issue_date) }}</td><td>{{ fmt_cell(h.due_date) }}</td>
+            <td>{{ fmt_cell(h.return_date) }}</td><td>{{ h.status }}</td><td>{{ h.issued_by_name }}</td>
+            <td>{{ h.processed_by_name }}</td><td>{{ fmt_money(h.fine_amount) }}</td>
+          </tr>
+          {% else %}<tr><td colspan="12" class="muted">No issue history found.</td></tr>{% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

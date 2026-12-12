@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="panel">
+  <div class="panel-head">
+    <h2 class="panel-title">Create Issue Record</h2>
+    <span class="badge badge-primary">Loan Period: {{ settings.loan_period_days }} days &bull; Max Books: {{ settings.max_books_per_student }}</span>
+  </div>
+  <form method="post" action="{{ url_for('lms.issue_books') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="two-col">
+      <div class="form-group">
+        <label for="student_id">1. Select Student *</label>
+        <select class="form-control" id="student_id" name="student_id" required>
+          <option value="">-- Choose student --</option>
+          {% for s in students %}
+          <option value="{{ s.student_id }}">{{ s.roll_number }} — {{ s.full_name }} ({{ s.borrowed }}/{{ settings.max_books_per_student }} out)</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="book_id">2. Select Book *</label>
+        <select class="form-control" id="book_id" name="book_id" required>
+          <option value="">-- Choose book --</option>
+          {% for b in books %}
+          <option value="{{ b.book_id }}" {% if b.available_quantity == 0 %}disabled{% endif %}>{{ b.title }} ({{ b.isbn }}) — {{ b.available_quantity }} available</option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+    <div class="mini-strip" style="margin-top:8px;padding-top:10px;border-top:1px solid var(--border);">
+      <div class="muted">Issue Date: <strong>{{ fmt_cell(today) }}</strong> &bull; Due Date: <strong>{{ fmt_cell(due_date) }}</strong> &bull; Issued By: <strong>{{ current_user.full_name }}</strong></div>
+      <button class="btn btn-success" type="submit">Confirm &amp; Issue Book</button>
+    </div>
+  </form>
+</div>
+
+<div class="panel">
+  <div class="panel-head">
+    <h2 class="panel-title">Active Issue Records</h2>
+    <span class="badge badge-info">{{ issued|length }} active</span>
+  </div>
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead><tr><th>Issue ID</th><th>Roll No</th><th>Student</th><th>Book</th><th>Issued</th><th>Due</th><th>Issued By</th><th>Created At</th><th>Days Late</th></tr></thead>
+      <tbody>
+        {% for i in issued %}
+        <tr class="{% if i.days_overdue %}row-danger{% endif %}">
+          <td>{{ i.issue_id }}</td><td>{{ i.roll_number }}</td><td>{{ i.full_name }}</td><td>{{ i.title }}</td>
+          <td>{{ fmt_cell(i.issue_date) }}</td><td>{{ fmt_cell(i.due_date) }}</td>
+          <td>{{ i.issued_by_name }}</td><td>{{ fmt_cell(i.created_at) }}</td><td>{{ i.days_overdue }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="9" class="muted">No active issued books.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

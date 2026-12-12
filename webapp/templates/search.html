@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="panel">
+  <div class="panel-head">
+    <form class="inline-form" method="get" action="{{ url_for('lms.search') }}">
+      <div class="form-group" style="margin:0;">
+        <input class="form-control" style="width:320px;" type="search" name="q" value="{{ q }}" placeholder="Search books, students, roll no, ISBN...">
+      </div>
+      <button class="btn btn-primary" type="submit">Search</button>
+    </form>
+    <div class="mini-chips">
+      <span class="badge badge-info">{{ books|length }} Books</span>
+      <span class="badge badge-success">{{ students|length }} Students</span>
+      <span class="badge badge-warning">{{ issued|length }} Issued</span>
+    </div>
+  </div>
+
+  <div data-tabs>
+    <div class="tabs-nav">
+      <button type="button" class="tab-btn active" data-tab="books">Books ({{ books|length }})</button>
+      <button type="button" class="tab-btn" data-tab="students">Students ({{ students|length }})</button>
+      <button type="button" class="tab-btn" data-tab="issued">Issued Books ({{ issued|length }})</button>
+    </div>
+
+    <div class="tab-panel active" data-panel="books">
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th>ID</th><th>ISBN</th><th>Title</th><th>Author</th><th>Category</th><th>Total</th><th>Available</th></tr></thead>
+          <tbody>
+            {% for b in books %}
+            <tr class="{% if b.available_quantity == 0 %}row-danger{% endif %}">
+              <td>{{ b.book_id }}</td><td>{{ b.isbn }}</td><td>{{ b.title }}</td><td>{{ b.author }}</td>
+              <td>{{ b.category_name }}</td><td>{{ b.total_quantity }}</td><td>{{ b.available_quantity }}</td>
+            </tr>
+            {% else %}<tr><td colspan="7" class="muted">No matching books.</td></tr>{% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="tab-panel" data-panel="students">
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th>ID</th><th>Roll No</th><th>Name</th><th>Department</th><th>Course</th><th>Phone</th><th>Email</th><th>Books Out</th></tr></thead>
+          <tbody>
+            {% for s in students %}
+            <tr>
+              <td>{{ s.student_id }}</td><td>{{ s.roll_number }}</td><td>{{ s.full_name }}</td><td>{{ s.department }}</td>
+              <td>{{ s.course }}</td><td>{{ s.phone }}</td><td>{{ s.email }}</td><td>{{ s.borrowed }}</td>
+            </tr>
+            {% else %}<tr><td colspan="8" class="muted">No matching students.</td></tr>{% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="tab-panel" data-panel="issued">
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th>Issue ID</th><th>Roll No</th><th>Student</th><th>Book</th><th>ISBN</th><th>Due</th><th>Issued By</th><th>Days Late</th></tr></thead>
+          <tbody>
+            {% for i in issued %}
+            <tr class="{% if i.days_overdue %}row-danger{% endif %}">
+              <td>{{ i.issue_id }}</td><td>{{ i.roll_number }}</td><td>{{ i.full_name }}</td><td>{{ i.title }}</td>
+              <td>{{ i.isbn }}</td><td>{{ fmt_cell(i.due_date) }}</td><td>{{ i.issued_by_name }}</td><td>{{ i.days_overdue }}</td>
+            </tr>
+            {% else %}<tr><td colspan="8" class="muted">No matching issued records.</td></tr>{% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

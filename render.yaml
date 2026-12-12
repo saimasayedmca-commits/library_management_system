@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: library-management-system
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn wsgi:app --bind 0.0.0.0:$PORT --workers 2 --threads 4 --timeout 60
+    healthCheckPath: /health
+    envVars:
+      - key: LMS_ENV
+        value: production
+      - key: LMS_SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        sync: false
+      - key: LMS_DB_POOL_SIZE
+        value: "5"
+      - key: LMS_DB_SSL
+        value: "true"

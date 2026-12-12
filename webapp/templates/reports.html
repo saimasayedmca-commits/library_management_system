@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="panel">
+  <form class="inline-form" method="get" action="{{ url_for('lms.reports') }}">
+    <input type="hidden" name="run" value="1">
+    <div class="form-group" style="margin:0;">
+      <label for="reportTypeSelect">Report Type</label>
+      <select class="form-control" id="reportTypeSelect" name="type" style="width:240px;">
+        {% for k, label in report_types.items() %}
+        <option value="{{ k }}" {% if selected_type == k %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="form-group" id="reportStudentWrap" style="margin:0;">
+      <label for="reportStudent">Student</label>
+      <select class="form-control" id="reportStudent" name="student_id" style="width:240px;">
+        <option value="">-- Select student --</option>
+        {% for s in students %}
+        <option value="{{ s.student_id }}" {% if selected_student == s.student_id %}selected{% endif %}>{{ s.roll_number }} — {{ s.full_name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <button class="btn btn-primary" type="submit">Generate Report</button>
+    <a class="btn btn-success" href="{{ url_for('lms.export_report', type=selected_type, format='csv', student_id=selected_student or '') }}">Export CSV</a>
+    <a class="btn btn-danger" href="{{ url_for('lms.export_report', type=selected_type, format='pdf', student_id=selected_student or '') }}">Export PDF</a>
+  </form>
+</div>
+
+{% if error_msg %}
+<div class="alert alert-danger">{{ error_msg }}</div>
+{% endif %}
+
+<div class="panel">
+  <div class="panel-head">
+    <h2 class="panel-title">{{ report_types[selected_type] }}</h2>
+    <span class="badge badge-primary">{{ rows|length }} record(s)</span>
+  </div>
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          {% for col in columns %}<th>{{ col }}</th>{% else %}<th>Preview</th>{% endfor %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in rows %}
+        <tr>{% for val in row %}<td>{{ fmt_cell(val) }}</td>{% endfor %}</tr>
+        {% else %}
+        <tr><td class="muted" colspan="{{ columns|length or 1 }}">Choose a report type and click Generate Report.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

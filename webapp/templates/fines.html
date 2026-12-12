@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="kpi-grid" style="grid-template-columns:repeat(3,minmax(180px,1fr));">
+  <div class="kpi-card warning">
+    <div class="kpi-top"><span>Pending Fines</span><span class="kpi-icon-box warning"><svg class="svg-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></span></div>
+    <div class="kpi-val">{{ fmt_money(summary.pending) }}</div>
+    <div class="kpi-sub">awaiting settlement</div>
+  </div>
+  <div class="kpi-card success">
+    <div class="kpi-top"><span>Fines Collected</span><span class="kpi-icon-box success"><svg class="svg-icon" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></span></div>
+    <div class="kpi-val">{{ fmt_money(summary.collected) }}</div>
+    <div class="kpi-sub">total collected</div>
+  </div>
+  <div class="kpi-card danger">
+    <div class="kpi-top"><span>Accruing on Overdue Books</span><span class="kpi-icon-box danger"><svg class="svg-icon" viewBox="0 0 24 24"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg></span></div>
+    <div class="kpi-val">{{ fmt_money(summary.accruing) }}</div>
+    <div class="kpi-sub">if returned today</div>
+  </div>
+</div>
+
+<div class="panel" data-tabs>
+  <div class="panel-head">
+    <div class="tabs-nav" style="border:none;margin:0;">
+      <button type="button" class="tab-btn {% if tab == 'pending' %}active{% endif %}" data-tab="pending">Pending Fines ({{ pending|length }})</button>
+      <button type="button" class="tab-btn {% if tab == 'history' %}active{% endif %}" data-tab="history">Payment History ({{ paid|length }})</button>
+      <button type="button" class="tab-btn {% if tab == 'overdue' %}active{% endif %}" data-tab="overdue">Overdue Accruing ({{ overdue|length }})</button>
+    </div>
+    <form class="inline-form" method="get" action="{{ url_for('lms.fines') }}">
+      <input class="form-control" style="width:240px;height:34px;" type="search" name="q" value="{{ q }}" placeholder="Search student, roll no or book...">
+      <button class="btn btn-primary btn-sm" type="submit">Search</button>
+      <a class="btn btn-outline btn-sm" href="{{ url_for('lms.fines') }}">Reset</a>
+    </form>
+  </div>
+
+  <div class="tab-panel {% if tab == 'pending' %}active{% endif %}" data-panel="pending">
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead><tr><th>Fine ID</th><th>Return ID</th><th>Roll No</th><th>Student</th><th>Book</th><th>Returned</th><th>Days Late</th><th>Amount</th><th>Settle Payment</th></tr></thead>
+        <tbody>
+          {% for f in pending %}
+          <tr class="row-warning">
+            <td>{{ f.fine_id }}</td><td>{{ f.return_id }}</td><td>{{ f.roll_number }}</td><td>{{ f.full_name }}</td>
+            <td>{{ f.title }}</td><td>{{ fmt_cell(f.return_date) }}</td><td>{{ f.days_overdue }}</td>
+            <td><strong>{{ fmt_money(f.amount) }}</strong></td>
+            <td>
+              <form class="inline-form" method="post" action="{{ url_for('lms.fines', q=q, tab='pending') }}" data-confirm="Record payment of {{ fmt_money(f.amount) }} from {{ f.full_name }}?">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="fine_id" value="{{ f.fine_id }}">
+                <select class="form-control" style="width:95px;height:32px;" name="payment_method">
+                  {% for m in methods %}<option value="{{ m }}">{{ m }}</option>{% endfor %}
+                </select>
+                <button class="btn btn-success btn-sm" type="submit">Record Pay</button>
+              </form>
+            </td>
+          </tr>
+          {% else %}<tr><td colspan="9" class="muted">No pending fines.</td></tr>{% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="tab-panel {% if tab == 'history' %}active{% endif %}" data-panel="history">
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead><tr><th>Fine ID</th><th>Return ID</th><th>Roll No</th><th>Student</th><th>Book</th><th>Days Late</th><th>Amount</th><th>Paid On</th><th>Method</th><th>Collected By</th></tr></thead>
+        <tbody>
+          {% for f in paid %}
+          <tr class="row-success">
+            <td>{{ f.fine_id }}</td><td>{{ f.return_id }}</td><td>{{ f.roll_number }}</td><td>{{ f.full_name }}</td>
+            <td>{{ f.title }}</td><td>{{ f.days_overdue }}</td><td>{{ fmt_money(f.amount) }}</td>
+            <td>{{ fmt_cell(f.payment_date) }}</td><td>{{ f.payment_method }}</td><td>{{ f.collected_by_name }}</td>
+          </tr>
+          {% else %}<tr><td colspan="10" class="muted">No payment history yet.</td></tr>{% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="tab-panel {% if tab == 'overdue' %}active{% endif %}" data-panel="overdue">
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead><tr><th>Issue ID</th><th>Roll No</th><th>Student</th><th>Book</th><th>Due Date</th><th>Days Late</th><th>Fine So Far</th></tr></thead>
+        <tbody>
+          {% for o in overdue %}
+          <tr class="row-danger">
+            <td>{{ o.issue_id }}</td><td>{{ o.roll_number }}</td><td>{{ o.full_name }}</td><td>{{ o.title }}</td>
+            <td>{{ fmt_cell(o.due_date) }}</td><td>{{ o.days_overdue }}</td><td>{{ fmt_money(o.fine_due) }}</td>
+          </tr>
+          {% else %}<tr><td colspan="7" class="muted">No overdue unreturned books.</td></tr>{% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}
