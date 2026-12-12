@@ -34,3 +34,21 @@ if _DEMO_MODE and not (os.getenv("LMS_SECRET_KEY") or os.getenv("SECRET_KEY")):
     _overrides["SECRET_KEY"] = hashlib.sha256(b"librarypro-frontend-only-demo").hexdigest()
 
 app = create_app(_overrides or None)
+
+
+class _VercelPathMiddleware:
+    """Normalize PATH_INFO if Vercel forwards /api/index instead of /."""
+
+    def __init__(self, wsgi_app):
+        self.wsgi_app = wsgi_app
+
+    def __call__(self, environ, start_response):
+        path = environ.get("PATH_INFO", "")
+        if path in ("/api/index", "/api/index.py"):
+            environ["PATH_INFO"] = "/"
+        elif path.startswith("/api/index/"):
+            environ["PATH_INFO"] = path[len("/api/index"):]
+        return self.wsgi_app(environ, start_response)
+
+
+app.wsgi_app = _VercelPathMiddleware(app.wsgi_app)

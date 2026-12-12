@@ -97,6 +97,9 @@ class TestWebAppProduction(unittest.TestCase):
     def test_deployment_entrypoints_export_flask_app(self):
         self.assertEqual(vercel_entry.app.name, "webapp")
         self.assertEqual(render_entry.app.name, "webapp")
+        res = vercel_entry.app.test_client().get("/api/index")
+        self.assertEqual(res.status_code, 302)
+        self.assertIn("/login", res.headers["Location"])
 
     def test_health_endpoint_ok_and_degraded(self):
         with patch.object(database.Database, "health_check", return_value={"ok": True, "latency_ms": 1.2}):
