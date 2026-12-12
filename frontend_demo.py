@@ -159,7 +159,8 @@ def install_in_memory_backend() -> None:
 
     # ---- UserRepo ----
     def _auth(username, password):
-        u = next((x for x in users_store if x["username"] == (username or "").strip()), None)
+        target = (username or "").strip().lower()
+        u = next((x for x in users_store if x["username"].lower() == target), None)
         if u and verify_password(password, u["password_hash"]):
             return {k: v for k, v in u.items() if k != "password_hash"}
         return None
@@ -633,7 +634,7 @@ def main() -> None:
         App().mainloop()
     else:
         from webapp import create_app
-        app = create_app({"SESSION_COOKIE_SECURE": False})
+        app = create_app({"SESSION_COOKIE_SECURE": False, "DEMO_MODE": True})
         print(f"Launching Web Frontend (Demo Mode) on http://localhost:{args.port} — Login: admin / Admin@123")
         app.run(host="127.0.0.1", port=args.port, debug=False)
 

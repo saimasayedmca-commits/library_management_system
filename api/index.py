@@ -28,12 +28,12 @@ if _DEMO_MODE:
 
 from webapp import create_app  # noqa: E402
 
-_overrides = {}
+_overrides = {"DEMO_MODE": _DEMO_MODE}
 if _DEMO_MODE and not (os.getenv("LMS_SECRET_KEY") or os.getenv("SECRET_KEY")):
     # Stable key across serverless cold starts when deployed without env vars in frontend-only mode
     _overrides["SECRET_KEY"] = hashlib.sha256(b"librarypro-frontend-only-demo").hexdigest()
 
-app = create_app(_overrides or None)
+app = create_app(_overrides)
 
 
 class _VercelPathMiddleware:

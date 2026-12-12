@@ -61,15 +61,21 @@
         <input type="hidden" name="next" value="{{ next_url }}">
         <div class="form-group">
           <label for="username">Username</label>
-          <input class="form-control" id="username" name="username" type="text" placeholder="Enter username" required autofocus>
+          <input class="form-control" id="username" name="username" type="text" placeholder="Enter username" value="{{ 'admin' if config.get('DEMO_MODE') else '' }}" required autofocus>
         </div>
         <div class="form-group">
           <label for="password">Password</label>
-          <input class="form-control" id="password" name="password" type="password" placeholder="Enter password" required>
+          <input class="form-control" id="password" name="password" type="password" placeholder="Enter password" value="{{ 'Admin@123' if config.get('DEMO_MODE') else '' }}" required>
         </div>
         <button class="btn btn-primary btn-full" type="submit" style="margin-top:10px;">Sign In</button>
       </form>
-      <p class="muted" style="margin-top:18px;">All issue, return and fine actions are logged to your account.</p>
+      {% if config.get('DEMO_MODE') %}
+      <div class="alert alert-info" style="margin-top:14px;font-size:12px;">
+        <strong>Demo Mode (In-Memory):</strong><br>
+        Admin: <code>admin</code> / <code>Admin@123</code> &bull; Librarian: <code>meera.lib</code> / <code>Lib@12345</code>
+      </div>
+      {% endif %}
+      <p class="muted" style="margin-top:14px;">All issue, return and fine actions are logged to your account.</p>
     </div>
   </div>
   <script src="{{ url_for('static', filename='app.js') }}" defer></script>
