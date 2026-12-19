@@ -99,13 +99,13 @@
     <div class="table-wrap">
       <table class="data-table">
         <thead>
-          <tr><th>ID</th><th>ISBN</th><th>Title</th><th>Author</th><th>Publisher</th><th>Category</th><th>Year</th><th>Total</th><th>Avail</th></tr>
+          <tr><th>ID</th><th>ISBN</th><th>Title</th><th>Author</th><th>Publisher</th><th>Category</th><th>Year</th><th>Total</th><th>Avail</th><th>Issued</th></tr>
         </thead>
         <tbody>
           {% for b in books %}
           <tr class="selectable {% if b.available_quantity == 0 %}row-danger{% endif %}"
               data-target-form="bookForm"
-              data-fill='{{ {"book_id": b.book_id, "isbn": b.isbn, "title": b.title, "author": b.author, "publisher": b.publisher or "", "category_id": b.category_id, "publication_year": b.publication_year, "total_quantity": b.total_quantity, "_badge": "ID #" ~ b.book_id, "_preview": "Available: " ~ b.available_quantity ~ " of " ~ b.total_quantity}|tojson }}'>
+              data-fill='{{ {"book_id": b.book_id, "isbn": b.isbn, "title": b.title, "author": b.author, "publisher": b.publisher or "", "category_id": b.category_id, "publication_year": b.publication_year, "total_quantity": b.total_quantity, "_badge": "ID #" ~ b.book_id, "_preview": "Total Copies: " ~ b.total_quantity ~ " • Available: " ~ b.available_quantity ~ " • Issued: " ~ (b.total_quantity - b.available_quantity)}|tojson }}'>
             <td>{{ b.book_id }}</td>
             <td>{{ b.isbn }}</td>
             <td><strong>{{ b.title }}</strong></td>
@@ -115,9 +115,10 @@
             <td>{{ b.publication_year }}</td>
             <td>{{ b.total_quantity }}</td>
             <td>{{ b.available_quantity }}</td>
+            <td>{{ b.total_quantity - b.available_quantity }}</td>
           </tr>
           {% else %}
-          <tr><td colspan="9" class="muted">No books found.</td></tr>
+          <tr><td colspan="10" class="muted">No books found.</td></tr>
           {% endfor %}
         </tbody>
       </table>

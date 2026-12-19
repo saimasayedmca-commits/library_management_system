@@ -130,7 +130,8 @@ class IssuePage(Page):
         if row:
             self.book = row
             avail = int(row["available_quantity"])
-            self.book_badge.set(f"{avail} available", "success" if avail > 0 else "danger")
+            total = int(row["total_quantity"])
+            self.book_badge.set(f"{avail} / {total} copies", "success" if avail > 0 else "danger")
             self._update_summary()
 
     def _update_summary(self):
@@ -148,8 +149,13 @@ class IssuePage(Page):
         student = (f"{self.student['full_name']} ({self.student['roll_number']}) — "
                    f"{self.student['borrowed']}/{max_books} books out"
                    if self.student else "Select a student from Panel 1")
-        book = (f"{self.book['title']} (ISBN {self.book['isbn']}) — {self.book['available_quantity']} available"
-                if self.book else "Select a book from Panel 2")
+        if self.book:
+            avail = int(self.book["available_quantity"])
+            total = int(self.book["total_quantity"])
+            issued = total - avail
+            book = f"{self.book['title']} (ISBN {self.book['isbn']}) — {avail} available / {total} total ({issued} issued)"
+        else:
+            book = "Select a book from Panel 2"
 
         self.summary_label.configure(
             text=f"Student:  {student}     |     Book:  {book}\n"

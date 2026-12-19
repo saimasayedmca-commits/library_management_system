@@ -107,6 +107,26 @@
     });
   });
 
+  // Live copy-count preview when selecting a book in Issue Books
+  const issueBookSelect = document.getElementById("book_id");
+  const bookCopiesBox = document.getElementById("bookCopiesBox");
+  function syncBookCopies() {
+    if (!issueBookSelect || !bookCopiesBox) return;
+    const opt = issueBookSelect.options[issueBookSelect.selectedIndex];
+    if (!opt || !opt.value) {
+      bookCopiesBox.style.display = "none";
+      return;
+    }
+    document.getElementById("copyTotal").textContent = opt.getAttribute("data-total") || "0";
+    document.getElementById("copyAvail").textContent = opt.getAttribute("data-available") || "0";
+    document.getElementById("copyIssued").textContent = opt.getAttribute("data-issued") || "0";
+    bookCopiesBox.style.display = "flex";
+  }
+  if (issueBookSelect) {
+    issueBookSelect.addEventListener("change", syncBookCopies);
+    syncBookCopies();
+  }
+
   // Reports student dropdown toggle
   const reportSel = document.getElementById("reportTypeSelect");
   const studentWrap = document.getElementById("reportStudentWrap");

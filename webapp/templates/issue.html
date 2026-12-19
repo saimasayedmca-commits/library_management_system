@@ -22,9 +22,21 @@
         <select class="form-control" id="book_id" name="book_id" required>
           <option value="">-- Choose book --</option>
           {% for b in books %}
-          <option value="{{ b.book_id }}" {% if b.available_quantity == 0 %}disabled{% endif %}>{{ b.title }} ({{ b.isbn }}) — {{ b.available_quantity }} available</option>
+          <option value="{{ b.book_id }}"
+                  data-title="{{ b.title }}"
+                  data-total="{{ b.total_quantity }}"
+                  data-available="{{ b.available_quantity }}"
+                  data-issued="{{ b.total_quantity - b.available_quantity }}"
+                  {% if b.available_quantity == 0 %}disabled{% endif %}>
+            {{ b.title }} ({{ b.isbn }}) — {{ b.available_quantity }} / {{ b.total_quantity }} copies available
+          </option>
           {% endfor %}
         </select>
+        <div id="bookCopiesBox" class="mini-chips" style="margin-top:8px;display:none;">
+          <div class="mini-chip"><span class="dot"></span><span class="muted">Total Copies:</span><strong id="copyTotal">0</strong></div>
+          <div class="mini-chip"><span class="dot success"></span><span class="muted">Available:</span><strong id="copyAvail">0</strong></div>
+          <div class="mini-chip"><span class="dot warning"></span><span class="muted">Issued:</span><strong id="copyIssued">0</strong></div>
+        </div>
       </div>
     </div>
     <div class="mini-strip" style="margin-top:8px;padding-top:10px;border-top:1px solid var(--border);">

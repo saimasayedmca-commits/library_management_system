@@ -68,6 +68,9 @@ def install_in_memory_backend() -> None:
         {"book_id": 8, "isbn": "9780199339136", "title": "Microelectronic Circuits",
          "author": "Adel S. Sedra", "publisher": "Oxford University Press", "category_id": 6,
          "publication_year": 2014, "total_quantity": 3, "available_quantity": 3},
+        {"book_id": 9, "isbn": "9781491946008", "title": "Fluent Python",
+         "author": "Luciano Ramalho", "publisher": "O'Reilly Media", "category_id": 1,
+         "publication_year": 2015, "total_quantity": 4, "available_quantity": 4},
     ]
 
     students_store = [
