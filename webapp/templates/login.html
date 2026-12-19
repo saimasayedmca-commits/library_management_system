@@ -69,6 +69,7 @@
         </div>
         <button class="btn btn-primary btn-full" type="submit" style="margin-top:10px;">Sign In</button>
       </form>
+      <a class="btn btn-outline btn-full" href="{{ url_for('lms.opac') }}" style="margin-top:10px;">Browse Central Library OPAC (Public Catalog)</a>
       {% if config.get('DEMO_MODE') %}
       <div class="alert alert-info" style="margin-top:14px;font-size:12px;">
         <strong>Demo Mode (In-Memory):</strong><br>

@@ -326,6 +326,10 @@ def install_in_memory_backend() -> None:
     def _get_student(sid):
         return next((s for s in _list_students() if s["student_id"] == sid), None)
 
+    def _get_student_by_roll(roll):
+        target = (roll or "").strip().upper()
+        return next((s for s in _list_students() if s["roll_number"].upper() == target), None)
+
     def _add_student(data):
         if any(s["roll_number"] == data["roll_number"] for s in students_store):
             raise BusinessRuleError("A student with this roll number already exists.")
@@ -367,6 +371,7 @@ def install_in_memory_backend() -> None:
 
     database.StudentRepo.list = classmethod(lambda cls, term=None: _list_students(term))
     database.StudentRepo.get_by_id = classmethod(lambda cls, sid: _get_student(sid))
+    database.StudentRepo.get_by_roll = classmethod(lambda cls, roll: _get_student_by_roll(roll))
     database.StudentRepo.add = staticmethod(_add_student)
     database.StudentRepo.update = staticmethod(_update_student)
     database.StudentRepo.delete = staticmethod(_delete_student)

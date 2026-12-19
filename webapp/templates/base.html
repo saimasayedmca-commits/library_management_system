@@ -24,6 +24,10 @@
         <svg class="svg-icon" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
         <span>Dashboard</span>
       </a>
+      <a class="nav-link" href="{{ url_for('lms.opac') }}">
+        <svg class="svg-icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <span>Central Library OPAC</span>
+      </a>
 
       <div class="nav-section">Catalog &amp; Members</div>
       <a class="nav-link {% if active_nav == 'books' %}active{% endif %}" href="{{ url_for('lms.books') }}">

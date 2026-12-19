@@ -148,6 +148,68 @@ def logout():
 
 
 # --------------------------------------------------------------------------
+# Public Central Library OPAC & Student Self-Service Portal (LIBMAN style)
+# --------------------------------------------------------------------------
+@bp.route("/opac")
+def opac():
+    term = request.args.get("q", "").strip()
+    cat_param = request.args.get("category", "").strip()
+    cat_id = int(cat_param) if cat_param.isdigit() else None
+    avail = request.args.get("availability", "all").strip().lower()
+    year_param = request.args.get("year", "").strip()
+    roll_query = request.args.get("roll", "").strip().upper()
+
+    categories = CategoryRepo.all()
+    all_books = BookRepo.list()
+    rows = BookRepo.list(term, category_id=cat_id)
+    if avail == "available":
+        rows = [b for b in rows if int(b["available_quantity"]) > 0]
+    elif avail == "out":
+        rows = [b for b in rows if int(b["available_quantity"]) == 0]
+    if year_param.isdigit():
+        yr = int(year_param)
+        rows = [b for b in rows if int(b["publication_year"]) == yr]
+
+    new_arrivals = sorted(all_books, key=lambda b: int(b["book_id"]), reverse=True)[:4]
+    years = sorted({int(b["publication_year"]) for b in all_books}, reverse=True)
+
+    student_profile = None
+    student_history_rows = []
+    student_not_found = False
+    if roll_query:
+        student_profile = StudentRepo.get_by_roll(roll_query)
+        if student_profile:
+            student_history_rows = StudentRepo.history(student_profile["student_id"])
+        else:
+            student_not_found = True
+
+    catalog_summary = {
+        "titles": len(all_books),
+        "copies": sum(int(b["total_quantity"]) for b in all_books),
+        "available": sum(int(b["available_quantity"]) for b in all_books),
+        "categories": len(categories),
+    }
+    return render_template(
+        "opac.html",
+        page_title="Central Library OPAC",
+        page_subtitle="Online Public Access Catalogue & Student Borrowing Lookup",
+        books=rows,
+        categories=categories,
+        years=years,
+        new_arrivals=new_arrivals,
+        catalog_summary=catalog_summary,
+        q=term,
+        selected_category=cat_id,
+        availability=avail,
+        selected_year=year_param,
+        roll_query=roll_query,
+        student_profile=student_profile,
+        student_history=student_history_rows,
+        student_not_found=student_not_found,
+    )
+
+
+# --------------------------------------------------------------------------
 # Dashboard
 # --------------------------------------------------------------------------
 @bp.route("/")
@@ -219,9 +281,14 @@ def books():
     term = request.args.get("q", "").strip()
     cat_param = request.args.get("category", "").strip()
     cat_id = int(cat_param) if cat_param.isdigit() else None
+    avail = request.args.get("availability", "all").strip().lower()
     categories = CategoryRepo.all()
     rows = BookRepo.list(term, category_id=cat_id)
-    all_books = BookRepo.list() if (term or cat_id is not None) else rows
+    if avail == "available":
+        rows = [b for b in rows if int(b["available_quantity"]) > 0]
+    elif avail == "out":
+        rows = [b for b in rows if int(b["available_quantity"]) == 0]
+    all_books = BookRepo.list() if (term or cat_id is not None or avail != "all") else rows
     summary = {
         "titles": len(all_books),
         "copies": sum(int(b["total_quantity"]) for b in all_books),
@@ -239,6 +306,7 @@ def books():
         summary=summary,
         q=term,
         selected_category=cat_id,
+        availability=avail,
     )
 
 

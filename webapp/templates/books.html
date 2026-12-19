@@ -84,11 +84,16 @@
     <div class="panel-head">
       <form class="inline-form" method="get" action="{{ url_for('lms.books') }}">
         <input class="form-control" style="width:240px;" type="search" name="q" value="{{ q }}" placeholder="Search title, author or ISBN...">
-        <select class="form-control" style="width:185px;" name="category">
+        <select class="form-control" style="width:170px;" name="category">
           <option value="">All Categories</option>
           {% for c in categories %}
           <option value="{{ c.category_id }}" {% if selected_category == c.category_id %}selected{% endif %}>{{ c.category_name }}</option>
           {% endfor %}
+        </select>
+        <select class="form-control" style="width:140px;" name="availability">
+          <option value="all" {% if availability == 'all' %}selected{% endif %}>All Stock</option>
+          <option value="available" {% if availability == 'available' %}selected{% endif %}>Available</option>
+          <option value="out" {% if availability == 'out' %}selected{% endif %}>Out of Stock</option>
         </select>
         <button class="btn btn-primary btn-sm" type="submit">Filter</button>
         <a class="btn btn-outline btn-sm" href="{{ url_for('lms.books') }}">Reset</a>

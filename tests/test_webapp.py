@@ -62,6 +62,12 @@ class TestWebAppProduction(unittest.TestCase):
                 "phone": "9876543210", "email": "aarav@example.com",
                 "registration_date": date.today(), "borrowed": 1,
             }),
+            patch.object(database.StudentRepo, "get_by_roll", return_value={
+                "student_id": 1, "full_name": "Aarav Sharma", "roll_number": "MCA2401",
+                "department": "Computer Applications", "course": "MCA", "semester": 2,
+                "phone": "9876543210", "email": "aarav@example.com",
+                "registration_date": date.today(), "borrowed": 1,
+            }),
             patch.object(database.StudentRepo, "history", return_value=[]),
             patch.object(database.IssueRepo, "list_issued", return_value=[
                 {"issue_id": 10, "student_id": 1, "roll_number": "MCA2401", "full_name": "Aarav Sharma",
@@ -113,6 +119,15 @@ class TestWebAppProduction(unittest.TestCase):
             res_bad = self.client.get("/health")
             self.assertEqual(res_bad.status_code, 503)
             self.assertEqual(res_bad.get_json()["status"], "degraded")
+
+    def test_public_opac_and_student_lookup(self):
+        # OPAC works without signing in
+        res = self.client.get("/opac?q=Clean&availability=available&roll=MCA2401")
+        self.assertEqual(res.status_code, 200)
+        body = res.get_data(as_text=True)
+        self.assertIn("Central Library OPAC", body)
+        self.assertIn("Clean Code", body)
+        self.assertIn("Aarav Sharma", body)
 
     def test_auth_csrf_and_all_routes(self):
         # Unauthenticated redirects to login
